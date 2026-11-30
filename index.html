@@ -113,6 +113,8 @@ body.toasting .thanks{transform:translateY(-58px)}
 .fl input,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 textarea{font-size:13px;line-height:1.4}
 .note{font-size:13px;opacity:.75;margin:8px 0 0}.err{color:#cc5f57;font-size:13px;margin:6px 0 0}.cm{font-weight:700;margin:4px 0 0}
+.flash{animation:fl .6s}@keyframes fl{30%{background:var(--soft);border-color:var(--b)}}
+.tzn{display:block;text-align:center;font-size:12px;opacity:.65;margin-top:6px}
 .pastIng{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:8px 12px;font-weight:800}.pastIng img{width:44px;height:44px;object-fit:contain}.pastIng span{margin-left:auto;color:var(--b)}
 .suTop{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
 .suImg{width:110px;height:110px;border-radius:24px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;color:var(--b);cursor:pointer;overflow:hidden;background:var(--bg)}
@@ -148,7 +150,7 @@ textarea{font-size:13px;line-height:1.4}
 <h3 class="sh">データ管理</h3>
 <div class="card"><p class="note" style="margin:0">全ページの記録と設定(名前・食材・色・メイン)をまとめてテキストにできます。機種変更やサイトの引っ越しに使ってください。写真は含まれません。記録はこのブラウザの中にだけ保存されます。</p>
 <div class="dm"><button class="btn main" id="expBtn">全データをコピー</button><button class="btn sky" id="impBtn">テキストから読み込む</button></div></div>
-<button class="tz" id="tzBtn"></button>
+<button class="tz" id="tzBtn"></button><span class="tzn">タップで切り替え ✦ どちらも朝4時に日付が変わります</span>
 <p class="foot">ポケモンスリープ ✦ ポテトコレクター</p>
 </main>
 <input type="file" id="imgFile" accept="image/*" hidden>
@@ -201,7 +203,8 @@ function render(){
  $('#rec').innerHTML=p.ings.map(id=>{const c=L.filter(e=>e.ing===id).length;return `<button class="rbtn" data-ing="${id}" style="--c:${ICOL[id]}"><img src="${ING[id].img}" alt=""><span class="rn">${ING[id].name}</span><span class="plus">＋${N}</span><span class="rc">${c}回</span></button>`}).join('');
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.per===period));
  drawPie();drawLog();
- $('#tzBtn').textContent=S.tz==='jp'?'🇯🇵 日本時間(朝4時に日付が変わる)':'🇮🇹 イタリア時間(朝4時に日付が変わる)';
+ {const off=()=>{const n=Date.now();const f=z=>{const o={};new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(n).forEach(p=>o[p.type]=p.value);return Date.UTC(+o.year,o.month-1,+o.day,+o.hour,+o.minute)};return Math.round((f(TZ.jp)-f(TZ.it))/36e5)};const dh=off();
+ $('#tzBtn').textContent=S.tz==='jp'?'🇯🇵 日本時間(イタリアは−'+dh+'時間)':'🇮🇹 イタリア時間(日本は＋'+dh+'時間)';}
 }
 
 function drawPie(){
@@ -240,8 +243,15 @@ function confirmBox(msg,ok,label){modal(`<p class="cm">${esc(msg)}</p><div class
 function openPast(ing){const today=dayKey(Date.now());
  modal(`<h2>過去の日付で記録</h2><div class="pastIng"><img src="${ING[ing].img}" alt=""><b>${ING[ing].name}</b><span>＋${N}個</span></div>
  <label class="fl">日付<input type="date" id="pd" value="${today}" max="${today}"></label><label class="fl">時刻<input type="time" id="pt" value="${nowTime()}"></label>
- <p class="note">朝4時より前の時刻は、前の日の記録として扱われます。日付は「ゲーム内の1日」で選んでください。</p>
- <div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="pOk">記録する</button></div>`,m=>{m.querySelector('#pOk').onclick=()=>{const d=m.querySelector('#pd').value,t=m.querySelector('#pt').value||'12:00';if(!/^\d{4}-\d\d-\d\d$/.test(d))return;closeModal();addLog(ing,d,t)}})}
+ <p class="note">朝4時より前の時刻は、前の日の記録として扱われます。時刻を4時から3時へ戻すと、日付も自動で1日前に切り替わります。</p>
+ <div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="pOk">記録する</button></div>`,m=>{
+ const pd=m.querySelector('#pd'),pt=m.querySelector('#pt');let ph=parseInt(pt.value,10),net=0;
+ const shift=n=>{if(!okD(pd.value))return;const[y,mo,d]=pd.value.split('-').map(Number);const t=new Date(Date.UTC(y,mo-1,d+n));const k=t.toISOString().slice(0,10);if(k>today)return;pd.value=k;pd.classList.remove('flash');void pd.offsetWidth;pd.classList.add('flash')};
+ const onT=()=>{const h=parseInt(pt.value,10);if(isNaN(h)||isNaN(ph)||h===ph){ph=h;return}const g=x=>(x-4+24)%24;const fwd=(h-ph+24)%24;
+  if(fwd>12){if(g(h)>g(ph)){shift(-1);net--}}else if(g(h)<g(ph)&&net<0){shift(1);net++}ph=h};
+ pd.addEventListener('change',()=>{net=0});
+ pt.addEventListener('input',onT);pt.addEventListener('change',onT);
+ m.querySelector('#pOk').onclick=()=>{const d=m.querySelector('#pd').value,t=m.querySelector('#pt').value||'12:00';if(!/^\d{4}-\d\d-\d\d$/.test(d))return;closeModal();addLog(ing,d,t)}})}
 
 function resizeImg(file,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');cb(u)};im.src=fr.result};fr.readAsDataURL(file)}
 
