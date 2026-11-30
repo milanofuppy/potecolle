@@ -363,7 +363,7 @@ async function makeShot(per){
  try{await document.fonts.ready}catch(e){}
  const F=(w,s)=>`${w} ${s}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif`;
  const W=1080,two=rows.length>6,cols=two?2:1,rowH=two?96:104,lgRows=Math.ceil(rows.length/cols);
- const H=330+300+620+lgRows*rowH+60+130;
+ const H=330+300+620+lgRows*rowH+60+130+110;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  const imgs=await Promise.all([loadImg(pimg(p)),...rows.map(o=>loadImg(icon(o.x)))]);
  c.fillStyle=mixW(ca,.9);c.fillRect(0,0,W,H);
@@ -393,6 +393,8 @@ async function makeShot(per){
   c.font=F(500,two?24:28);c.globalAlpha=.75;c.fillText(o.c+'回 ・ '+o.n.toLocaleString()+'個',cx+134,y+rowH/2+(two?28:34));c.globalAlpha=1;
   c.textAlign='right';c.fillStyle=deep;c.font=F(800,two?38:46);c.fillText((tot?Math.round(o.c/tot*100):0)+'%',cx+cw-28,y+rowH/2+14);
   if(Math.floor(i/cols)<lgRows-1){c.strokeStyle=mixW(ca,.7);c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();c.moveTo(cx+28,y+rowH);c.lineTo(cx+cw-28,y+rowH);c.stroke();c.setLineDash([])}});
+ {const by=ly-20+lgRows*rowH+40+36,bw=300,bh=92,bx=40;c.shadowColor='rgba(0,0,0,.08)';c.shadowBlur=14;c.shadowOffsetY=4;rr(c,bx,by,bw,bh,26);c.fillStyle='rgba(255,255,255,.95)';c.fill();c.shadowColor='transparent';c.strokeStyle=mixW(ca,.55);c.lineWidth=4;c.stroke();
+  c.textAlign='center';c.fillStyle=cb;c.font=F(700,20);if('letterSpacing' in c)c.letterSpacing='3px';c.fillText('SPECIAL THANKS',bx+bw/2,by+36);if('letterSpacing' in c)c.letterSpacing='0px';c.fillStyle=deep;c.font=F(800,32);c.fillText('@ぼでぃそーぷ',bx+bw/2,by+74)}
  c.textAlign='center';c.fillStyle=deep;c.font=F(700,30);c.fillText('ポケモンスリープ ✦ '+p.title,W/2,H-70);
  c.font=F(500,24);c.globalAlpha=.6;c.fillStyle=ink;c.fillText(T.replace(/-/g,'/')+' 作成',W/2,H-32);c.globalAlpha=1;
  return cv}
