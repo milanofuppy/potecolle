@@ -58,7 +58,12 @@ main{max-width:600px;margin:0 auto;padding:0 14px 80px}
 .sh::before{content:"✦";font-size:14px;color:var(--a)}
 .sh::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
 .hint{font-size:13px;margin:6px 2px 0;opacity:.75}
-.rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.rec{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:10px;margin-top:10px}
+.rec.c1,.rec.c2{max-width:400px;margin-inline:auto}
+.rec.c4{gap:8px}.rec.c5{gap:6px}
+.rbtn .rn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec.c4 .rbtn{padding:9px 3px 7px;border-radius:18px}.rec.c4 .rbtn img{width:44px;height:44px}.rec.c4 .rn{font-size:13px}.rec.c4 .plus{font-size:12px;padding:0 8px}.rec.c4 .rc{font-size:11px}
+.rec.c5 .rbtn{padding:8px 2px 6px;border-radius:15px;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#fff),0 6px 12px color-mix(in srgb,var(--c) 22%,transparent)}.rec.c5 .rbtn img{width:36px;height:36px}.rec.c5 .rn{font-size:11.5px}.rec.c5 .plus{font-size:11px;padding:0 6px}.rec.c5 .rc{font-size:10.5px}
 .rbtn{border:0;background:#fff;border-radius:22px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 55%,#fff),0 8px 18px color-mix(in srgb,var(--c) 25%,transparent);border:2px solid color-mix(in srgb,var(--c) 45%,#fff);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .08s}
 .rbtn img{width:58px;height:58px;object-fit:contain;pointer-events:none}
 .rn{font-weight:800;font-size:15px}.plus{font-weight:800;font-size:14px;color:#fff;background:var(--c);border-radius:99px;padding:0 12px;text-shadow:0 1px 1px rgba(0,0,0,.12)}.rc{font-size:12px;opacity:.7}
@@ -130,6 +135,22 @@ textarea{font-size:13px;line-height:1.4}
 .sw.on{box-shadow:0 0 0 3px var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:14px;font-weight:700}.chk input{width:22px;height:22px;accent-color:var(--a)}
 .mlist{display:grid;gap:10px}
+.shotB{width:100%;margin-top:14px}
+.shot{display:block;width:100%;height:auto;border-radius:18px;margin-top:4px;box-shadow:0 4px 16px rgba(0,0,0,.12);-webkit-touch-callout:default}
+.irow{display:grid;grid-template-columns:48px minmax(0,1fr) auto 44px;gap:6px;align-items:center;margin-top:8px;background:var(--bg);border-radius:16px;padding:6px}
+.iimg{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0;display:grid;place-items:center;overflow:hidden}.iimg img{width:38px;height:38px;object-fit:contain}
+.iname{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink);width:100%}
+.cnt{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.cnt button{width:30px;height:40px;border:0;background:none;font-weight:800;color:var(--deep);font-size:17px}
+.cnt input{width:38px;border:0;text-align:center;font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:none;-moz-appearance:textfield;padding:0}
+.cnt input::-webkit-outer-spin-button,.cnt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.irm{height:44px;border:0;background:none;color:#bbb;font-size:15px;border-radius:12px;font-weight:800;padding:0}
+.irm.armed{grid-column:1/-1;background:#fdecea;color:#cc5f57;font-size:13px}
+.addI{width:100%;margin-top:10px;border-style:dashed}
+#picker{margin-top:10px;background:var(--bg);border-radius:16px;padding:10px}
+.pkH{display:flex;justify-content:space-between;align-items:center}.btn.sm{min-height:36px;font-size:13px;padding:0 12px}
+.ig.up{border-style:dashed;color:var(--deep);justify-content:center}.upi{font-size:24px;line-height:38px;height:38px}
+@media(max-width:380px){.irow{grid-template-columns:44px minmax(0,1fr) auto 36px}.cnt button{width:26px}.cnt input{width:32px}}
 </style></head><body>
 <header class="top"><h2 id="hTitle">ポテトコレクター</h2><span class="chip" id="hTot">0個</span><span class="chip" id="hCnt">0回</span></header>
 <div id="warn" hidden>⚠ 保存できませんでした。このまま閉じると記録が消えるかもしれません。「テキストにコピー」で控えておいてください。</div>
@@ -139,11 +160,11 @@ textarea{font-size:13px;line-height:1.4}
 <div class="daysc"><span>📅 使用した日数</span><span><b id="days">0</b> 日</span></div>
 <div class="total"><p>✦ トータル記録</p><div class="tb"><span>集めた食材の合計</span><b id="tTot">0</b><small>個</small></div><div class="tb"><span>記録した回数</span><b id="tCnt">0</b><small>回</small></div></div>
 <h3 class="sh">記録する</h3>
-<p class="hint">💡 タップで＋18個 / 長押しで過去の日付に記録</p>
+<p class="hint" id="hint">💡 タップで＋18個 / 長押しで過去の日付に記録</p>
 <div class="rec" id="rec"></div>
 <h3 class="sh">食材の割合</h3>
 <div class="card"><div class="seg"><button data-per="week">1週間</button><button data-per="month">1ヶ月</button><button data-per="all">全期間</button></div>
-<div class="pieW"><div id="pie"></div><div id="legend"></div></div></div>
+<div class="pieW"><div id="pie"></div><div id="legend"></div></div><button class="btn ghost shotB" id="shotBtn">📷 結果を画像で保存</button></div>
 <h3 class="sh">日付別ログ</h3>
 <div id="log"></div>
 <button class="wide" id="clearAll">ログをすべて削除</button>
@@ -168,15 +189,22 @@ Object.keys(ICOL).forEach(k=>ICOL[k]=mixW(ICOL[k],.18));
 const TZ={jp:'Asia/Tokyo',it:'Europe/Rome'};const KEY='potato-collector-v1';const N=18;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-const SAND={id:'sand',name:'サンドパン',title:'ポテトコレクター',headTitle:'サンドパンのポテトコレクター',theme:'sand',ings:['potato','pumpkin','corn'],img:null,fixed:true};
+const PAL=['#F6A5C0','#8FD3BE','#A3C4F0','#F5C27F','#C2ACEF','#EBD56E','#F2A196','#AEDB92','#9ED6E6','#E6A9D8'];
+const mkItem=id=>({id,ref:id,name:ING[id].name,n:18,c:ICOL[id]});
+const SAND={id:'sand',name:'サンドパン',title:'ポテトコレクター',headTitle:'サンドパンのポテトコレクター',theme:'sand',items:['potato','pumpkin','corn'].map(mkItem),img:null,fixed:true};
 let S={pages:[SAND],main:'sand',tz:'jp',logs:{sand:[]}};
-try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.pages){S=r;S.pages[0]=Object.assign({},SAND);S.logs=S.logs||{};if(!S.tzSet)S.tz='jp';}}catch(e){}
+const migrate=p=>{if(!Array.isArray(p.items))p.items=(Array.isArray(p.ings)?p.ings:[]).filter(i=>ING[i]).map(mkItem);delete p.ings;return p};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.pages){S=r;S.pages.forEach(migrate);S.pages[0]=Object.assign({},SAND);S.logs=S.logs||{};if(!S.tzSet)S.tz='jp';}}catch(e){}
 let cur=S.pages.find(p=>p.id===S.main)?S.main:'sand';
 let period='week';const open={};let lastUndo=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('#warn').hidden=true}catch(e){$('#warn').hidden=false}}
 const page=()=>S.pages.find(p=>p.id===cur)||S.pages[0];
 const logs=()=>(S.logs[cur]=S.logs[cur]||[]);
-const pimg=p=>p.id==='sand'?A.sand:(p.img||ING[p.ings[0]].img);
+const phImg=it=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${it.c||'#ddd'}"/><text x="32" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" font-family="sans-serif">${esc((it.name||'?').slice(0,1))}</text></svg>`);
+const icon=it=>it?(it.img||(it.ref&&ING[it.ref]&&ING[it.ref].img)||phImg(it)):'';
+const col=it=>it?(it.c||(it.ref&&ICOL[it.ref])||'#ccc'):'#ccc';
+const itemOf=(p,id)=>p.items.find(x=>x.id===id);
+const pimg=p=>p.id==='sand'?A.sand:(p.img||icon(p.items[0]));
 function parts(ts){const o={};new Intl.DateTimeFormat('en-CA',{timeZone:TZ[S.tz],year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ts).forEach(p=>o[p.type]=p.value);return o}
 const dayKey=ts=>{const o=parts(ts-4*36e5);return o.year+'-'+o.month+'-'+o.day};
 const nowTime=()=>{const o=parts(Date.now());return o.hour+':'+o.minute};
@@ -200,7 +228,9 @@ function render(){
   ${S.main===p.id?'<p class="mainbadge">★ メインのページ</p>':''}`;
  const days=new Set(L.map(e=>e.d)).size;
  $('#days').textContent=days;$('#tTot').textContent=tot.toLocaleString();$('#tCnt').textContent=L.length.toLocaleString();
- $('#rec').innerHTML=p.ings.map(id=>{const c=L.filter(e=>e.ing===id).length;return `<button class="rbtn" data-ing="${id}" style="--c:${ICOL[id]}"><img src="${ING[id].img}" alt=""><span class="rn">${ING[id].name}</span><span class="plus">＋${N}</span><span class="rc">${c}回</span></button>`}).join('');
+ {const ns=[...new Set(p.items.map(x=>x.n))];$('#hint').textContent='💡 タップで'+(ns.length===1?'＋'+ns[0]+'個':'記録')+' / 長押しで過去の日付に記録'}
+ const it=p.items,cols=Math.min(5,Math.max(1,it.length)),rec=$('#rec');rec.style.setProperty('--cols',cols);rec.className='rec c'+cols;
+ rec.innerHTML=it.map(x=>{const c=L.filter(e=>e.ing===x.id).length;return `<button class="rbtn" data-ing="${esc(x.id)}" style="--c:${col(x)}"><img src="${esc(icon(x))}" alt=""><span class="rn">${esc(x.name)}</span><span class="plus">＋${x.n}</span><span class="rc">${c}回</span></button>`}).join('');
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.per===period));
  drawPie();drawLog();
  {const off=()=>{const n=Date.now();const f=z=>{const o={};new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(n).forEach(p=>o[p.type]=p.value);return Date.UTC(+o.year,o.month-1,+o.day,+o.hour,+o.minute)};return Math.round((f(TZ.jp)-f(TZ.it))/36e5)};const dh=off();
@@ -210,38 +240,38 @@ function render(){
 function drawPie(){
  const p=page(),T=kd(dayKey(Date.now()));
  const L=logs().filter(e=>period==='all'||(T-kd(e.d))<(period==='week'?7:30));
- const tot=L.length;const rows=p.ings.map(id=>({id,c:L.filter(e=>e.ing===id).length}));
+ const tot=L.length,totN=L.reduce((s,e)=>s+e.n,0);const rows=p.items.map(x=>{const es=L.filter(e=>e.ing===x.id);return{x,c:es.length,n:es.reduce((s,e)=>s+e.n,0)}});
  let a0=-Math.PI/2,svg='';const R=80,r=50;
  if(!tot)svg=`<circle cx="100" cy="100" r="${(R+r)/2}" fill="none" stroke="#eee" stroke-width="${R-r}"/>`;
- else rows.forEach(o=>{if(!o.c)return;const f=o.c/tot;if(f>=.9999){svg+=`<circle cx="100" cy="100" r="${(R+r)/2}" fill="none" stroke="${ICOL[o.id]}" stroke-width="${R-r}"/>`;return}
+ else rows.forEach(o=>{if(!o.c)return;const f=o.c/tot;if(f>=.9999){svg+=`<circle cx="100" cy="100" r="${(R+r)/2}" fill="none" stroke="${col(o.x)}" stroke-width="${R-r}"/>`;return}
   const a1=a0+f*2*Math.PI,lg=f>.5?1:0,P=(rr,a)=>(100+rr*Math.cos(a)).toFixed(2)+' '+(100+rr*Math.sin(a)).toFixed(2);
-  svg+=`<path d="M${P(R,a0)}A${R} ${R} 0 ${lg} 1 ${P(R,a1)}L${P(r,a1)}A${r} ${r} 0 ${lg} 0 ${P(r,a0)}Z" fill="${ICOL[o.id]}" stroke="#fff" stroke-width="2"/>`;a0=a1});
- $('#pie').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="食材の割合">${svg}<text x="100" y="98" text-anchor="middle" class="pc1">${(tot*N).toLocaleString()}</text><text x="100" y="118" text-anchor="middle" class="pc2">個 / ${tot}回</text></svg>`;
- $('#legend').innerHTML=rows.map(o=>`<div class="lg"><span class="dot" style="background:${ICOL[o.id]}"></span><img src="${ING[o.id].img}" alt=""><span class="ln">${ING[o.id].name}</span><span class="lv"><b>${o.c}</b>回 <small>${(o.c*N).toLocaleString()}個</small></span><span class="lp">${tot?Math.round(o.c/tot*100):0}%</span></div>`).join('')+(tot?'':'<p class="empty">この期間の記録はまだないよ</p>');
+  svg+=`<path d="M${P(R,a0)}A${R} ${R} 0 ${lg} 1 ${P(R,a1)}L${P(r,a1)}A${r} ${r} 0 ${lg} 0 ${P(r,a0)}Z" fill="${col(o.x)}" stroke="#fff" stroke-width="2"/>`;a0=a1});
+ $('#pie').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="食材の割合">${svg}<text x="100" y="98" text-anchor="middle" class="pc1">${totN.toLocaleString()}</text><text x="100" y="118" text-anchor="middle" class="pc2">個 / ${tot}回</text></svg>`;
+ $('#legend').innerHTML=rows.map(o=>`<div class="lg"><span class="dot" style="background:${col(o.x)}"></span><img src="${esc(icon(o.x))}" alt=""><span class="ln">${esc(o.x.name)}</span><span class="lv"><b>${o.c}</b>回 <small>${o.n.toLocaleString()}個</small></span><span class="lp">${tot?Math.round(o.c/tot*100):0}%</span></div>`).join('')+(tot?'':'<p class="empty">この期間の記録はまだないよ</p>');
 }
 
 function drawLog(){
- const L=logs();const g={};L.forEach(e=>(g[e.d]=g[e.d]||[]).push(e));
+ const p=page(),L=logs();const g={};L.forEach(e=>(g[e.d]=g[e.d]||[]).push(e));
  const keys=Object.keys(g).sort().reverse();
  if(!keys.length){$('#log').innerHTML='<p class="empty">まだ記録がないよ。上のボタンをタップして記録してね</p>';$('#clearAll').hidden=true;return}
  $('#clearAll').hidden=false;
  $('#log').innerHTML=keys.map((k,i)=>{const es=g[k].sort((a,b)=>tsort(b.tm).localeCompare(tsort(a.tm)));const isOpen=open[k]??(i<3);
-  return `<div class="day"><button class="dh" data-day="${k}" aria-expanded="${isOpen}"><span class="dd">${fmtDay(k)}</span><span class="pill">${es.length}回</span><span class="pill g">${(es.length*N)}個</span><span class="car">${isOpen?'▲':'▼'}</span></button>
-  ${isOpen?es.map(e=>`<div class="item" style="--c:${ICOL[e.ing]}"><img src="${ING[e.ing]?.img||''}" alt=""><div class="it"><b>${esc(ING[e.ing]?.name||e.ing)}</b><span>${esc(e.tm)}</span></div><span class="num">${e.n}個</span><button class="del" data-del="${esc(e.id)}" aria-label="削除">✕</button></div>`).join(''):''}</div>`}).join('');
+  return `<div class="day"><button class="dh" data-day="${k}" aria-expanded="${isOpen}"><span class="dd">${fmtDay(k)}</span><span class="pill">${es.length}回</span><span class="pill g">${es.reduce((s,e)=>s+e.n,0)}個</span><span class="car">${isOpen?'▲':'▼'}</span></button>
+  ${isOpen?es.map(e=>{const x=itemOf(p,e.ing);return `<div class="item" style="--c:${col(x)}"><img src="${esc(icon(x))}" alt=""><div class="it"><b>${esc(x?x.name:'削除した食材')}</b><span>${esc(e.tm)}</span></div><span class="num">${e.n}個</span><button class="del" data-del="${esc(e.id)}" aria-label="削除">✕</button></div>`}).join(''):''}</div>`}).join('');
 }
 
 function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button id="undoBtn">取り消す</button>':''}`;t.classList.add('show');document.body.classList.add('toasting');lastUndo=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.remove('show');document.body.classList.remove('toasting');lastUndo=null},4000)}
 
-function addLog(ing,d,tm){const e={id:uid(),d,tm,ing,n:N};logs().push(e);save();open[d]=true;render();
- const b=document.querySelector(`.rbtn[data-ing="${ing}"]`);if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
- toast(ING[ing].name+' ＋'+N+'個'+(d!==dayKey(Date.now())?'('+fmtDay(d)+')':''),()=>{S.logs[cur]=logs().filter(x=>x.id!==e.id);save();render()})}
+function addLog(ing,d,tm){const x=itemOf(page(),ing);if(!x)return;const e={id:uid(),d,tm,ing,n:x.n};logs().push(e);save();open[d]=true;render();
+ const b=[...document.querySelectorAll('.rbtn')].find(b=>b.dataset.ing===ing);if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+ toast(x.name+' ＋'+x.n+'個'+(d!==dayKey(Date.now())?'('+fmtDay(d)+')':''),()=>{S.logs[cur]=logs().filter(y=>y.id!==e.id);save();render()})}
 
 function modal(html,onMount){const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;onMount&&onMount(m)}
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
 function confirmBox(msg,ok,label){modal(`<p class="cm">${esc(msg)}</p><div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn danger" id="okB">${esc(label||'削除する')}</button></div>`,m=>{m.querySelector('#okB').onclick=()=>{closeModal();ok()}})}
 
-function openPast(ing){const today=dayKey(Date.now());
- modal(`<h2>過去の日付で記録</h2><div class="pastIng"><img src="${ING[ing].img}" alt=""><b>${ING[ing].name}</b><span>＋${N}個</span></div>
+function openPast(ing){const today=dayKey(Date.now());const x=itemOf(page(),ing);if(!x)return;
+ modal(`<h2>過去の日付で記録</h2><div class="pastIng"><img src="${esc(icon(x))}" alt=""><b>${esc(x.name)}</b><span>＋${x.n}個</span></div>
  <label class="fl">日付<input type="date" id="pd" value="${today}" max="${today}"></label><label class="fl">時刻<input type="time" id="pt" value="${nowTime()}"></label>
  <p class="note">朝4時より前の時刻は、前の日の記録として扱われます。時刻を4時から3時へ戻すと、日付も自動で1日前に切り替わります。</p>
  <div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="pOk">記録する</button></div>`,m=>{
@@ -253,65 +283,167 @@ function openPast(ing){const today=dayKey(Date.now());
  pt.addEventListener('input',onT);pt.addEventListener('change',onT);
  m.querySelector('#pOk').onclick=()=>{const d=m.querySelector('#pd').value,t=m.querySelector('#pt').value||'12:00';if(!/^\d{4}-\d\d-\d\d$/.test(d))return;closeModal();addLog(ing,d,t)}})}
 
-function resizeImg(file,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');cb(u)};im.src=fr.result};fr.readAsDataURL(file)}
+function resizeImg(file,cb,max){max=max||320;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');cb(u)};im.src=fr.result};fr.readAsDataURL(file)}
 
-function openSetup(){const st={img:null,name:'',title:'',ings:[],theme:'mint',main:false};
+function openEditor(edit){const pg=edit?page():null;
+ const st=pg?{img:pg.img,name:pg.name,title:pg.title,theme:pg.theme,main:S.main===pg.id,items:pg.items.map(x=>Object.assign({},x))}:{img:null,name:'',title:'',theme:'mint',main:false,items:[]};
+ let pick=null,arm=-1;const MAX=30;
+ const logCount=id=>pg?(S.logs[pg.id]||[]).filter(e=>e.ing===id).length:0;
+ const valid=()=>st.name.trim()&&st.items.length>0&&st.items.every(x=>x.name.trim()&&x.n>=1);
  const draw=m=>{const t=THEMES[st.theme];const sh=m.querySelector('.sheet');sh.style.setProperty('--a',t[1]);sh.style.setProperty('--b',t[2]);
   m.querySelector('#suImg').innerHTML=st.img?`<img src="${esc(st.img)}" alt="">`:'<span>写真を<br>えらぶ</span>';
-  m.querySelector('#suIngs').innerHTML=A.ings.map(i=>{const k=st.ings.indexOf(i.id);return `<button class="ig${k>=0?' on':''}" data-ig="${i.id}"><img src="${i.img}" alt=""><span>${i.name}</span>${k>=0?`<b>${k+1}</b>`:''}</button>`}).join('');
-  m.querySelector('#suCnt').textContent=st.ings.length+' / 3';
+  m.querySelector('#suItems').innerHTML=st.items.length?st.items.map((x,i)=>`<div class="irow"><button class="iimg" data-pick="${i}" aria-label="画像を変える"><img src="${esc(icon(x))}" alt=""></button>
+   <input class="iname" data-nm="${i}" maxlength="10" value="${esc(x.name)}" placeholder="食材の名前" aria-label="食材の名前">
+   <div class="cnt"><button data-dec="${i}" aria-label="減らす">−</button><input type="number" inputmode="numeric" data-n="${i}" value="${x.n}" min="1" max="999" aria-label="1回の個数"><button data-inc="${i}" aria-label="増やす">＋</button></div>
+   <button class="irm${arm===i?' armed':''}" data-rm="${i}" aria-label="消す">${arm===i?'記録ごと消す':'✕'}</button></div>`).join(''):'<p class="empty">下の「＋ 食材を追加」から選んでね</p>';
+  m.querySelector('#suCnt').textContent=st.items.length+' / '+MAX;
+  m.querySelector('#suAdd').hidden=st.items.length>=MAX||pick!==null;
+  const pk=m.querySelector('#picker');pk.hidden=pick===null;
+  if(pick!==null)pk.innerHTML=`<div class="pkH"><b>${pick==='add'?'追加する食材を選ぶ':'画像を選ぶ'}</b><button class="btn ghost sm" id="pkX">閉じる</button></div><div class="ings">${A.ings.map(i=>`<button class="ig" data-ig="${i.id}"><img src="${i.img}" alt=""><span>${i.name}</span></button>`).join('')}<button class="ig up" id="pkUp"><span class="upi">＋</span><span>写真から</span></button></div>`;
   m.querySelector('#suThemes').innerHTML=Object.entries(THEMES).filter(([k])=>k!=='sand').map(([k,v])=>`<button class="sw${st.theme===k?' on':''}" data-th="${k}" style="background:linear-gradient(135deg,${v[1]},${v[2]})"><span>${v[0]}</span></button>`).join('');
-  m.querySelector('#suOk').disabled=!(st.name.trim()&&st.ings.length===3)};
- modal(`<h2>新しいページを作る</h2>
+  m.querySelector('#suOk').disabled=!valid()};
+ const nextCol=()=>PAL[st.items.length%PAL.length];
+ modal(`<h2>${pg?'ページを編集':'新しいページを作る'}</h2>
  <div class="suTop"><label class="suImg" id="suImg"></label><input type="file" id="suFile" accept="image/*" hidden>
- <div class="suF"><label class="fl">ポケモンの名前<input id="suName" maxlength="16" placeholder="例:カビゴン"></label><label class="fl">タイトル<input id="suTitle" maxlength="20" placeholder="空欄なら自動で付きます"></label></div></div>
- <div class="suH"><b>食材を3つ選ぶ</b><span id="suCnt"></span></div><div class="ings" id="suIngs"></div>
- <p class="note">選んだ順番で記録ボタンに並びます。作ったあとは変更できません。</p>
+ <div class="suF"><label class="fl">ポケモンの名前<input id="suName" maxlength="16" placeholder="例:カビゴン" value="${esc(st.name)}"></label><label class="fl">タイトル<input id="suTitle" maxlength="20" placeholder="空欄なら自動で付きます" value="${esc(st.title)}"></label></div></div>
+ <div class="suH"><b>食材(1回の個数)</b><span id="suCnt"></span></div><div id="suItems"></div>
+ <button class="btn ghost addI" id="suAdd">＋ 食材を追加</button><div id="picker" hidden></div><input type="file" id="itFile" accept="image/*" hidden>
+ <p class="note">左の画像をタップすると、別の食材や写真に変えられます。並び順のまま記録ボタンになります(横に最大5個)。</p>
  <div class="suH"><b>色</b></div><div class="themes" id="suThemes"></div>
- <label class="chk"><input type="checkbox" id="suMain"> このポケモンをメインにする(開いたときに最初に出る)</label>
- <div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="suOk">作成する</button></div>`,m=>{
+ <label class="chk"><input type="checkbox" id="suMain"${st.main?' checked':''}> このポケモンをメインにする(開いたときに最初に出る)</label>
+ <div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="suOk">${pg?'保存する':'作成する'}</button></div>`,m=>{
   draw(m);
+  const setImg=(i,ref,img)=>{if(i==='add'){if(st.items.length>=MAX)return;st.items.push(ref?{id:uid(),ref,name:ING[ref].name,n:st.items.length?st.items[st.items.length-1].n:18,c:ICOL[ref]}:{id:uid(),ref:null,name:'',n:st.items.length?st.items[st.items.length-1].n:18,c:nextCol(),img})}
+   else{const x=st.items[i];if(ref){const old=x.ref&&ING[x.ref]?ING[x.ref].name:null;x.ref=ref;x.img=null;x.c=ICOL[ref];if(!x.name.trim()||x.name===old)x.name=ING[ref].name}else{x.img=img;x.ref=null}}
+   pick=null;draw(m);if(i==='add'&&!ref){const ins=m.querySelectorAll('.iname');ins[ins.length-1]?.focus()}};
   m.querySelector('#suImg').onclick=()=>m.querySelector('#suFile').click();
-  m.querySelector('#suFile').onchange=e=>{const f=e.target.files[0];if(f)resizeImg(f,u=>{st.img=u;draw(m)})};
-  m.querySelector('#suName').oninput=e=>{st.name=e.target.value;draw(m)};
+  m.querySelector('#suFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)resizeImg(f,u=>{st.img=u;draw(m)})};
+  m.querySelector('#itFile').onchange=e=>{const f=e.target.files[0];e.target.value='';const i=pick;if(f&&i!==null)resizeImg(f,u=>setImg(i,null,u),128)};
+  m.querySelector('#suName').oninput=e=>{st.name=e.target.value;m.querySelector('#suOk').disabled=!valid()};
   m.querySelector('#suTitle').oninput=e=>{st.title=e.target.value};
   m.querySelector('#suMain').onchange=e=>{st.main=e.target.checked};
-  m.querySelector('#suIngs').onclick=e=>{const b=e.target.closest('[data-ig]');if(!b)return;const id=b.dataset.ig,k=st.ings.indexOf(id);if(k>=0)st.ings.splice(k,1);else if(st.ings.length<3)st.ings.push(id);else{toast('食材は3つまでだよ');return}draw(m)};
-  m.querySelector('#suThemes').onclick=e=>{const b=e.target.closest('[data-th]');if(b){st.theme=b.dataset.th;draw(m)}};
-  m.querySelector('#suOk').onclick=()=>{const name=st.name.trim();if(!name||st.ings.length!==3)return;
-   const p={id:uid(),name,title:st.title.trim()||name+'の食材コレクター',theme:st.theme,ings:st.ings.slice(),img:st.img};
-   S.pages.push(p);S.logs[p.id]=[];if(st.main)S.main=p.id;cur=p.id;save();closeModal();render();scrollTo(0,0)};
+  const sh=m.querySelector('.sheet');
+  sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.nm!==undefined){st.items[+t.dataset.nm].name=t.value;m.querySelector('#suOk').disabled=!valid()}
+   else if(t.dataset.n!==undefined){st.items[+t.dataset.n].n=Math.max(0,Math.min(999,parseInt(t.value,10)||0));m.querySelector('#suOk').disabled=!valid()}});
+  sh.addEventListener('change',e=>{const t=e.target;if(t.dataset.n!==undefined){const x=st.items[+t.dataset.n];if(x.n<1)x.n=1;t.value=x.n;m.querySelector('#suOk').disabled=!valid()}});
+  sh.addEventListener('click',e=>{const t=e.target;const g=s=>t.closest(s);let b;
+   if(g('#suAdd')){pick='add';arm=-1;draw(m);m.querySelector('#picker').scrollIntoView({block:'nearest'});return}
+   if(g('#pkX')){pick=null;draw(m);return}
+   if(g('#pkUp')){m.querySelector('#itFile').click();return}
+   if(b=g('[data-ig]')){if(pick!==null)setImg(pick,b.dataset.ig);return}
+   if(b=g('[data-pick]')){pick=+b.dataset.pick;arm=-1;draw(m);m.querySelector('#picker').scrollIntoView({block:'nearest'});return}
+   if(b=g('[data-dec]')){const x=st.items[+b.dataset.dec];x.n=Math.max(1,x.n-1);draw(m);return}
+   if(b=g('[data-inc]')){const x=st.items[+b.dataset.inc];x.n=Math.min(999,x.n+1);draw(m);return}
+   if(b=g('[data-rm]')){const i=+b.dataset.rm;const c=logCount(st.items[i].id);if(c&&arm!==i){arm=i;draw(m);toast('この食材の記録'+c+'件も消えます。もう一度押すと削除');return}st.items.splice(i,1);arm=-1;if(pick!==null&&pick!=='add')pick=null;draw(m);return}
+   if(b=g('[data-th]')){st.theme=b.dataset.th;draw(m);return}});
+  m.querySelector('#suOk').onclick=()=>{if(!valid())return;const name=st.name.trim();
+   const items=st.items.map(x=>({id:x.id,ref:x.ref||null,name:x.name.trim().slice(0,10),n:Math.max(1,Math.min(999,x.n|0)),c:x.c,img:x.img||null}));
+   const title=st.title.trim()||name+'の食材コレクター';
+   if(pg){const keep=new Set(items.map(x=>x.id));Object.assign(pg,{name,title,theme:st.theme,items,img:st.img});S.logs[pg.id]=(S.logs[pg.id]||[]).filter(e=>keep.has(e.ing));if(st.main)S.main=pg.id;else if(S.main===pg.id)S.main='sand'}
+   else{const p={id:uid(),name,title,theme:st.theme,items,img:st.img};S.pages.push(p);S.logs[p.id]=[];if(st.main)S.main=p.id;cur=p.id}
+   save();closeModal();render();scrollTo(0,0);toast(pg?'保存したよ':'ページを作ったよ')};
  })}
+
+
+const PERN={week:'1週間',month:'1ヶ月',all:'全期間'};
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+const fitTxt=(c,s,max)=>{if(c.measureText(s).width<=max)return s;while(s.length>1&&c.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'};
+const md=k=>{const[,m,d]=k.split('-').map(Number);return m+'/'+d};
+async function makeShot(per){
+ const p=page(),T=dayKey(Date.now()),Tn=kd(T);
+ const L=logs().filter(e=>per==='all'||(Tn-kd(e.d))<(per==='week'?7:30));
+ const first=per==='all'?(logs().map(e=>e.d).sort()[0]||T):null;
+ const from=per==='all'?first:(()=>{const d=new Date((Tn-(per==='week'?6:29))*864e5);return d.toISOString().slice(0,10)})();
+ const tot=L.length,totN=L.reduce((s,e)=>s+e.n,0),days=new Set(L.map(e=>e.d)).size;
+ const rows=p.items.map(x=>{const es=L.filter(e=>e.ing===x.id);return{x,c:es.length,n:es.reduce((s,e)=>s+e.n,0)}});
+ const sorted=rows.slice().sort((a,b)=>b.c-a.c);
+ const t=THEMES[p.theme]||THEMES.mint,ca=t[1],cb=t[2],ink=t[3];
+ const deep=getComputedStyle(document.documentElement).getPropertyValue('--deep').trim()||cb;
+ try{await document.fonts.ready}catch(e){}
+ const F=(w,s)=>`${w} ${s}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif`;
+ const W=1080,two=rows.length>6,cols=two?2:1,rowH=two?96:104,lgRows=Math.ceil(rows.length/cols);
+ const H=330+300+620+lgRows*rowH+60+130;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const imgs=await Promise.all([loadImg(pimg(p)),...rows.map(o=>loadImg(icon(o.x)))]);
+ c.fillStyle=mixW(ca,.9);c.fillRect(0,0,W,H);
+ c.globalAlpha=.35;c.fillStyle=mixW(ca,.55);c.beginPath();c.arc(120,420,260,0,7);c.fill();c.fillStyle=mixW(cb,.6);c.beginPath();c.arc(980,900,300,0,7);c.fill();c.globalAlpha=1;
+ let g=c.createLinearGradient(0,0,W,280);g.addColorStop(0,ca);g.addColorStop(1,cb);rr(c,40,40,W-80,250,48);c.fillStyle=g;c.fill();
+ c.fillStyle='#fff';c.textAlign='center';c.shadowColor='rgba(0,0,0,.12)';c.shadowBlur=8;c.shadowOffsetY=2;
+ c.font=F(800,62);c.fillText(fitTxt(c,p.headTitle||p.title,W-160),W/2,140);
+ c.font=F(700,40);c.fillText(PERN[per]+'の結果  '+md(from)+(from!==T?' 〜 '+md(T):''),W/2,215);c.shadowColor='transparent';
+ // hero row
+ const hy=330;rr(c,40,hy,W-80,270,44);c.fillStyle='#fff';c.fill();
+ const pi=imgs[0];if(pi){const s=Math.min(210/pi.width,210/pi.height);const w=pi.width*s,h=pi.height*s;c.drawImage(pi,80+(230-w)/2,hy+30+(210-h)/2,w,h)}
+ c.textAlign='left';c.fillStyle=ink;c.font=F(700,34);c.fillText('集めた食材',350,hy+80);c.fillText('記録した回数',710,hy+80);
+ c.fillStyle=deep;c.font=F(800,84);c.fillText(totN.toLocaleString(),350,hy+170);c.fillText(String(tot),710,hy+170);
+ c.font=F(700,34);c.fillStyle=ink;const wA=(c.font=F(800,84),c.measureText(totN.toLocaleString()).width),wB=c.measureText(String(tot)).width;c.font=F(700,34);c.fillText('個',356+wA,hy+170);c.fillText('回',716+wB,hy+170);
+ c.font=F(500,30);c.globalAlpha=.75;c.fillText('記録した日数 '+days+'日',350,hy+228);c.globalAlpha=1;
+ // donut
+ const cy=hy+300+310,R=250,r0=150;let a0=-Math.PI/2;
+ if(!tot){c.strokeStyle='#eee';c.lineWidth=R-r0;c.beginPath();c.arc(W/2,cy,(R+r0)/2,0,7);c.stroke()}
+ else rows.forEach(o=>{if(!o.c)return;const a1=a0+o.c/tot*Math.PI*2;c.beginPath();c.arc(W/2,cy,R,a0,a1);c.arc(W/2,cy,r0,a1,a0,true);c.closePath();c.fillStyle=col(o.x);c.fill();c.strokeStyle='#fff';c.lineWidth=5;c.stroke();a0=a1});
+ c.textAlign='center';c.fillStyle=ink;c.font=F(800,92);c.fillText(totN.toLocaleString(),W/2,cy+20);c.font=F(500,34);c.globalAlpha=.7;c.fillText('個 / '+tot+'回',W/2,cy+72);c.globalAlpha=1;
+ // legend
+ const ly=cy+R+50,cw=(W-80)/cols;rr(c,40,ly-20,W-80,lgRows*rowH+40,40);c.fillStyle='#fff';c.fill();
+ sorted.forEach((o,i)=>{const cx=40+(i%cols)*cw,y=ly+Math.floor(i/cols)*rowH;const im=imgs[1+rows.indexOf(o)];
+  c.fillStyle=col(o.x);c.beginPath();c.arc(cx+34,y+rowH/2,9,0,7);c.fill();
+  if(im){const s=Math.min(62/im.width,62/im.height);c.drawImage(im,cx+58+(62-im.width*s)/2,y+(rowH-im.height*s)/2,im.width*s,im.height*s)}
+  c.textAlign='left';c.fillStyle=ink;c.font=F(800,two?30:36);c.fillText(fitTxt(c,o.x.name,two?150:330),cx+134,y+rowH/2-(two?2:4));
+  c.font=F(500,two?24:28);c.globalAlpha=.75;c.fillText(o.c+'回 ・ '+o.n.toLocaleString()+'個',cx+134,y+rowH/2+(two?28:34));c.globalAlpha=1;
+  c.textAlign='right';c.fillStyle=deep;c.font=F(800,two?38:46);c.fillText((tot?Math.round(o.c/tot*100):0)+'%',cx+cw-28,y+rowH/2+14);
+  if(Math.floor(i/cols)<lgRows-1){c.strokeStyle=mixW(ca,.7);c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();c.moveTo(cx+28,y+rowH);c.lineTo(cx+cw-28,y+rowH);c.stroke();c.setLineDash([])}});
+ c.textAlign='center';c.fillStyle=deep;c.font=F(700,30);c.fillText('ポケモンスリープ ✦ '+p.title,W/2,H-70);
+ c.font=F(500,24);c.globalAlpha=.6;c.fillStyle=ink;c.fillText(T.replace(/-/g,'/')+' 作成',W/2,H-32);c.globalAlpha=1;
+ return cv}
+function openShot(){let per=period;
+ const step1=()=>modal(`<h2>結果を画像で保存</h2><p class="note" style="margin-top:0">どの期間の結果を画像にする?</p><div class="seg" style="margin-top:12px">${Object.entries(PERN).map(([k,v])=>`<button data-sp="${k}" class="${k===per?'on':''}">${v}</button>`).join('')}</div>
+  <div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="shGo">画像を作る</button></div>`,m=>{
+  m.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;per=b.dataset.sp;m.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b))};
+  m.querySelector('#shGo').onclick=async()=>{const bt=m.querySelector('#shGo');bt.disabled=true;bt.textContent='作成中…';
+   let cv;try{cv=await makeShot(per)}catch(er){bt.disabled=false;bt.textContent='画像を作る';toast('画像を作れませんでした');return}
+   const url=cv.toDataURL('image/png');
+   modal(`<h2>${PERN[per]}の結果</h2><img class="shot" src="${url}" alt="${PERN[per]}の結果画像"><p class="note" style="text-align:center">画像を長押しして「写真に保存」</p>
+    <div class="row"><button class="btn ghost" id="shBack">期間を変える</button><button class="btn main" id="shShare">保存・共有</button></div><button class="btn ghost" data-x style="width:100%;margin-top:10px">閉じる</button>`,mm=>{
+    mm.querySelector('#shBack').onclick=step1;
+    const sb=mm.querySelector('#shShare');
+    sb.onclick=()=>{cv.toBlob(async b=>{try{const f=new File([b],'potecolle-'+per+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}else throw 0}catch(e){if(e&&e.name==='AbortError')return;toast('この画面では共有できないので、画像を長押しして保存してね')}},'image/png')}})}});
+ step1()}
 
 function openMenu(){const p=page();
  modal(`<h2>${esc(p.name)}のページ</h2><div class="mlist">
  ${S.main===p.id?'<p class="note">★ このページがメインです(開いたときに最初に出ます)</p>':'<button class="btn main" id="mMain">★ このポケモンをメインにする</button>'}
- ${p.fixed?'':`<label class="fl">ポケモンの名前<input id="mName" maxlength="16" value="${esc(p.name)}"></label><label class="fl">タイトル<input id="mTitle" maxlength="20" value="${esc(p.title)}"></label><button class="btn ghost" id="mSave">名前とタイトルを保存</button><button class="btn ghost" id="mImg">写真を変更</button><button class="btn danger" id="mDel">このページを削除</button>`}
+ ${p.fixed?'':`<button class="btn ghost" id="mEdit">ページを編集(名前・食材・色)</button><button class="btn ghost" id="mImg">写真を変更</button><button class="btn danger" id="mDel">このページを削除</button>`}
  </div><div class="row"><button class="btn ghost" data-x>閉じる</button></div>`,m=>{
   const mm=m.querySelector('#mMain');if(mm)mm.onclick=()=>{S.main=p.id;save();closeModal();render();toast(p.name+'をメインにしたよ')};
   if(p.fixed)return;
-  m.querySelector('#mSave').onclick=()=>{const n=m.querySelector('#mName').value.trim();if(!n)return;p.name=n;p.title=m.querySelector('#mTitle').value.trim()||n+'の食材コレクター';save();closeModal();render()};
+  m.querySelector('#mEdit').onclick=()=>openEditor(true);
   m.querySelector('#mImg').onclick=()=>{closeModal();$('#imgFile').click()};
   m.querySelector('#mDel').onclick=()=>confirmBox(p.name+'のページと記録をすべて削除します。元に戻せません。',()=>{S.pages=S.pages.filter(q=>q.id!==p.id);delete S.logs[p.id];if(S.main===p.id)S.main='sand';cur=S.main;save();render()});
  })}
 
-function exportText(){return JSON.stringify({app:'potato-collector',v:2,main:S.main,tz:S.tz,pages:S.pages.map(p=>({id:p.id,name:p.name,title:p.title,theme:p.theme,ings:p.ings,logs:S.logs[p.id]||[]}))})}
+function exportText(){return JSON.stringify({app:'potato-collector',v:3,main:S.main,tz:S.tz,pages:S.pages.map(p=>({id:p.id,name:p.name,title:p.title,theme:p.theme,items:p.items.map(x=>({id:x.id,ref:x.ref||null,name:x.name,n:x.n,c:x.c})),logs:S.logs[p.id]||[]}))})}
 const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s);
-function cleanLogs(arr,ings){const out=[];let skip=0;(Array.isArray(arr)?arr:[]).forEach(e=>{if(!e||!ings.includes(e.ing)||!okD(e.d)){skip++;return}out.push({id:String(e.id||uid()),d:e.d,tm:/^\d\d:\d\d$/.test(e.tm)?e.tm:'12:00',ing:e.ing,n:Number(e.n)||N})});return{out,skip}}
+function cleanLogs(arr,ids){const out=[];let skip=0;(Array.isArray(arr)?arr:[]).forEach(e=>{if(!e||!ids.includes(String(e.ing))||!okD(e.d)){skip++;return}out.push({id:String(e.id||uid()),d:e.d,tm:/^\d\d:\d\d$/.test(e.tm)?e.tm:'12:00',ing:String(e.ing),n:Math.max(1,Math.min(999,Number(e.n)||18))})});return{out,skip}}
 function mergeLogs(pid,arr){const L=(S.logs[pid]=S.logs[pid]||[]);const have=new Set(L.map(e=>e.id));let add=0;arr.forEach(e=>{if(have.has(e.id))return;have.add(e.id);L.push(e);add++});return add}
+const hexOk=c=>/^#[0-9a-fA-F]{6}$/.test(c||'');
+function itemsFrom(q,old){let raw=Array.isArray(q.items)?q.items:(Array.isArray(q.ings)?q.ings.filter(i=>ING[i]).map(mkItem):[]);
+ return raw.slice(0,30).filter(x=>x&&x.id).map((x,i)=>{const ref=x.ref&&ING[x.ref]?x.ref:null;const o=old&&old.find(y=>y.id===String(x.id));
+  return{id:String(x.id),ref,name:String(x.name||(ref?ING[ref].name:'食材')).slice(0,10),n:Math.max(1,Math.min(999,Number(x.n)||18)),c:hexOk(x.c)?x.c:(ref?ICOL[ref]:PAL[i%PAL.length]),img:o&&!ref?o.img||null:null}})}
 function doImport(o){
- if(o&&o.app==='potato-collector'&&o.v===2&&Array.isArray(o.pages)){
+ if(o&&o.app==='potato-collector'&&(o.v===2||o.v===3)&&Array.isArray(o.pages)){
   let add=0,newP=0;
-  o.pages.forEach(q=>{if(!q||!Array.isArray(q.ings))return;const ings=q.ings.filter(i=>ING[i]).slice(0,3);if(ings.length!==3)return;
-   let p=S.pages.find(x=>x.id===q.id);
-   if(!p&&q.id!=='sand'){p={id:String(q.id||uid()),name:String(q.name||'ポケモン').slice(0,16),title:String(q.title||'').slice(0,20)||String(q.name||'ポケモン')+'の食材コレクター',theme:THEMES[q.theme]&&q.theme!=='sand'?q.theme:'mint',ings,img:null};S.pages.push(p);newP++}
-   else if(p&&!p.fixed){p.name=String(q.name||p.name).slice(0,16);p.title=String(q.title||p.title).slice(0,20);if(THEMES[q.theme]&&q.theme!=='sand')p.theme=q.theme}
-   if(!p)return;add+=mergeLogs(p.id,cleanLogs(q.logs,p.ings).out)});
+  o.pages.forEach(q=>{if(!q)return;let p=S.pages.find(x=>x.id===q.id);
+   if(p&&p.fixed){add+=mergeLogs(p.id,cleanLogs(q.logs,p.items.map(x=>x.id)).out);return}
+   const items=itemsFrom(q,p&&p.items);if(!items.length)return;
+   if(!p){p={id:String(q.id||uid()),name:String(q.name||'ポケモン').slice(0,16),title:String(q.title||'').slice(0,20)||String(q.name||'ポケモン')+'の食材コレクター',theme:THEMES[q.theme]&&q.theme!=='sand'?q.theme:'mint',items,img:null};S.pages.push(p);newP++}
+   else{p.name=String(q.name||p.name).slice(0,16);p.title=String(q.title||p.title).slice(0,20);if(THEMES[q.theme]&&q.theme!=='sand')p.theme=q.theme;p.items=items}
+   add+=mergeLogs(p.id,cleanLogs(q.logs,p.items.map(x=>x.id)).out)});
   if(S.pages.some(p=>p.id===o.main))S.main=o.main;if(o.tz==='jp'||o.tz==='it'){S.tz=o.tz;S.tzSet=true}
   cur=S.main;return add+'件の記録を読み込んだよ'+(newP?'(ページを'+newP+'つ追加)':'')}
  const arr=Array.isArray(o)?o:o&&o.logs;if(!Array.isArray(arr))return null;
- const p=page();if(o.ings&&o.ings.join()!==p.ings.join())throw new Error('このテキストは「'+(o.name||'別のページ')+'」の記録なので、このページには読み込めません');
- return mergeLogs(p.id,cleanLogs(arr,p.ings).out)+'件読み込んだよ'}
+ const p=page(),ids=p.items.map(x=>x.id);if(o.ings&&o.ings.join()!==ids.join())throw new Error('このテキストは「'+(o.name||'別のページ')+'」の記録なので、このページには読み込めません');
+ return mergeLogs(p.id,cleanLogs(arr,ids).out)+'件読み込んだよ'}
 function openImport(){modal(`<h2>テキストから読み込む</h2><p class="note">「全データをコピー」で出したテキストを貼り付けてください。ページ・名前・食材・色・メインの設定と、すべての記録が移ります(写真はあとで設定し直してください)。今の記録は消えず、同じ記録は重複しません。</p><textarea id="imT" rows="7" placeholder="ここに貼り付け"></textarea><p class="err" id="imE"></p><div class="row"><button class="btn ghost" data-x>キャンセル</button><button class="btn main" id="imOk">読み込む</button></div>`,m=>{
  m.querySelector('#imOk').onclick=()=>{const E=m.querySelector('#imE');let o;try{o=JSON.parse(m.querySelector('#imT').value.trim())}catch(e){E.textContent='テキストの形式が正しくありません。全部コピーできているか確認してください';return}
   let msg;try{msg=doImport(o)}catch(er){E.textContent=er.message;return}
@@ -322,17 +454,18 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-x]')||t.id==='modal'){closeModal();return}
  if(t.id==='undoBtn'&&lastUndo){lastUndo();lastUndo=null;$('#toast').classList.remove('show');document.body.classList.remove('toasting');return}
  const tab=t.closest('[data-p]');if(tab){cur=tab.dataset.p;render();scrollTo(0,0);return}
- if(t.closest('#addPage')){openSetup();return}
+ if(t.closest('#addPage')){openEditor(false);return}
  if(t.closest('#pMenu')){openMenu();return}
  if(t.closest('#heroImg.editable')){$('#imgFile').click();return}
  const sg=t.closest('[data-per]');if(sg){period=sg.dataset.per;render();return}
  const dh=t.closest('[data-day]');if(dh){const k=dh.dataset.day;open[k]=dh.getAttribute('aria-expanded')!=='true';drawLog();return}
- const dl=t.closest('[data-del]');if(dl){const id=dl.dataset.del;const L=logs();const i=L.findIndex(x=>x.id===id);if(i<0)return;const[r]=L.splice(i,1);save();render();toast(ING[r.ing].name+'の記録を削除しました',()=>{logs().push(r);save();render()});return}
+ const dl=t.closest('[data-del]');if(dl){const id=dl.dataset.del;const L=logs();const i=L.findIndex(x=>x.id===id);if(i<0)return;const[r]=L.splice(i,1);save();render();toast(((itemOf(page(),r.ing)||{}).name||'食材')+'の記録を削除しました',()=>{logs().push(r);save();render()});return}
  if(t.id==='clearAll'){confirmBox('このページの記録をすべて削除します。元に戻せません。',()=>{S.logs[cur]=[];save();render()},'すべて削除');return}
  if(t.id==='tzBtn'){S.tz=S.tz==='jp'?'it':'jp';S.tzSet=true;save();render();return}
  if(t.id==='expBtn'){const s=exportText();const fb=()=>modal(`<h2>テキストにコピー</h2><p class="note">自動でコピーできなかったので、下のテキストを全部選んでコピーしてください。</p><textarea rows="7" readonly id="exT">${esc(s)}</textarea><div class="row"><button class="btn ghost" data-x>閉じる</button></div>`,m=>{const x=m.querySelector('#exT');x.focus();x.select()});
   try{navigator.clipboard.writeText(s).then(()=>toast('テキストをコピーしたよ'),fb)}catch(er){fb()}return}
  if(t.id==='impBtn'){openImport();return}
+ if(t.closest('#shotBtn')){openShot();return}
 });
 $('#imgFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;resizeImg(f,u=>{page().img=u;save();render()})};
 // record buttons with long press
@@ -344,6 +477,5 @@ rec.addEventListener('click',e=>{const b=e.target.closest('[data-ing]');if(!b)re
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 render();
 }
-
 </script>
 </body></html>
